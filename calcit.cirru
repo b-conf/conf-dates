@@ -386,16 +386,27 @@
           :schema $ quote respo.dom/DomElement
         'number-or-zero $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn number-or-zero (value)
-            if (number? value) value 0
+            match (try-decode-map-as value Number)
+              (:ok n) n
+              (:err _) 0
           :examples $ []
           :schema $ quote $ Fn Input (-> Number) (:generics Input)
+          :tests $ [] $ %{} 'TestEntry (:name |preserves-number-and-fallback)
+            :code $ quote $ do
+              assert= 2 $ number-or-zero 2
+              assert= -1.5 $ number-or-zero -1.5
+              assert= 0 $ number-or-zero |bad
+              assert= 0 $ number-or-zero false
+            :tags $ #{} :business
         'on-control! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn on-control! (control) (dispatch! control)
           :examples $ []
           :schema $ quote $ Fn typed/Control (-> Unit) (:features :state)
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
-            if (non-nil? build-errors) (tip! |error build-errors)
+            if
+              not $ js-nullish? build-errors
+              tip! |error build-errors
               do (remove-watch! *reel :changes) (clear-cache!)
                 add-watch! *reel :changes $ fn (reel prev) (render-app!)
                 reset! *reel $ typed/refresh updater @*reel schema/store
@@ -479,7 +490,7 @@
                 _ other $ raise "|Expected Store"
               decode-map-as value 'Store
           :examples $ []
-          :schema $ quote $ Fn Input (-> Store) (:generics Input)
+          :schema $ quote $ Fn Input (-> Store) (:generics Input) (:open :decode)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.types
     'app.updater $ %{} 'FileEntry
@@ -495,7 +506,7 @@
                 assoc store :confs $ :items batch
               (:hydrate-storage saved) saved
           :examples $ []
-          :schema $ quote $ Fn app.types/Store app.types/Op String Number (-> app.types/Store)
+          :schema $ quote $ Fn app.types/Store app.types/Op String Number (-> app.types/Store) (:open :decode)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.updater
           :require $ respo.cursor :refer $ update-state-tree
