@@ -7,7 +7,11 @@
 - Year 2022 http://r.tiye.me/b-conf/conf-dates/?year=2022
 - Year 2021 http://r.tiye.me/b-conf/conf-dates/?year=2021
 
-### 使用者影响
+### Calcit 0.58.2 使用者影响
+
+升级后请安装正式 Calcit 0.58.2 与同版 `@calcit/procs`，重新安装依赖并生成 JS。使用已发布的 Reel 0.11.17、UI 0.16.12、Respo 0.20.7 和 JS FFI 0.2.34；日程数据及交互保持原样。
+
+### 历史：Calcit 0.53.0 迁移
 
 升级后请安装正式 Calcit 0.53.0 与同版 `@calcit/procs`，重新生成 JS 并刷新页面。依赖图使用 Reel 0.11.16、UI 0.16.11、Respo 0.20.5 和 JS FFI 0.2.31。日程字段始终是列表，移除原来不可达的 nil 加载分支；显示和 300ms 滚动行为保持。五个水平间距改用 `space-x`，沿用原宽度。
 
