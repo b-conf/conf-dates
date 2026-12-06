@@ -342,10 +342,10 @@
         'load-json-data! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn load-json-data! () (hint-fn Async)
             let
-                resource $ js-await $ js/fetch schedule-url
-                json-data $ js-await $ .!json resource
+                resource $ calcit.js/js-await $ js/fetch schedule-url
+                json-data $ calcit.js/js-await $ .!json resource
                 data $ let
-                    converted $ to-calcit-data json-data
+                    converted $ calcit.js/to-calcit-data json-data
                   map
                     decode-map-as converted $ List $ Map String Dynamic
                     fn (m)
@@ -369,7 +369,7 @@
           :schema $ quote $ Fn (-> Unit) (:features :js-ffi :state)
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! ()
-            if config/dev? $ load-console-formatter!
+            if config/dev? $ calcit.js/load-console-formatter!
             println "|Running mode:" $ if config/dev? |dev |release
             render-app!
             add-watch! *reel :changes $ fn (reel prev) (render-app!)
