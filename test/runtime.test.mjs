@@ -21,11 +21,11 @@ const conf = (extra = {}) => {
   const fields = { name: 'Test Conference', date: '2024-02-29', days: 2,
     city: 'Shanghai', host: 'Test Host', url: 'https://example.test/conference',
     code: 'test', 'today?': false, 'far?': false, ...extra };
-  return c._$n__PCT__$M_(Conf, ...Conf.fields.flatMap(field => [field, fields[field.value]]));
+  return c._$n__PCT__$M_(Conf, ...Conf.fields.flatMap(field => [c.newTag(field), fields[field]]));
 };
 
 test('initial nominal Store renders the real schedule header and Today marker', () => {
-  assert.equal(c.option_$o_unwrap(c.struct_definition(store)), Store);
+  assert.equal(store.__struct, Store.name);
   const html = renderSchedule(store);
   assert.ok(html.includes('中文技术活动日程'));
   assert.ok(html.includes('id="today"'));
@@ -38,7 +38,7 @@ test('loading typed conferences preserves Store identity and cursor state', () =
   const batch = c._$n__PCT__$M_(ConfBatch, t.items, items);
   const action = c._PCT__$o__$o_(Op, t['load-confs'], batch);
   const updated = updater(store, action, 'test', 0);
-  assert.equal(c.option_$o_unwrap(c.struct_definition(updated)), Store);
+  assert.equal(updated.__struct, Store.name);
   assert.equal(read(updated, t.confs), items);
   assert.equal(read(updated, t.states), read(store, t.states));
   assert.equal(c.count(read(store, t.confs)), 0);
@@ -72,7 +72,7 @@ test('arrangement accepts explicit Option boundaries and preserves all entries',
   const result = arrange_list(c._$L_(), c._$L_(conf(), conf({ name: 'Next', date: '2024-03-01' })), c._PCT__$o__$o_(c.Option, t.none));
   assert.equal(c.count(result), 2);
   for (let i = 0; i < c.count(result); i++) {
-    const entry = c.option_$o_unwrap(c.nth(result, i));
+    const entry = c.option_$o_unwrap(c.get(result, i));
     assert.equal(read(entry, t.key), i);
     assert.ok(make_string(render_node_value(c.option_$o_unwrap(read(entry, t.node)))).includes(i === 0 ? 'Test Conference' : 'Next'));
   }

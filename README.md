@@ -7,9 +7,9 @@
 - Year 2022 http://r.tiye.me/b-conf/conf-dates/?year=2022
 - Year 2021 http://r.tiye.me/b-conf/conf-dates/?year=2021
 
-### Calcit 0.61.0 使用者影响
+### Calcit 0.62.0 使用者影响
 
-升级后请安装正式 Calcit 0.61.0 与同版 `@calcit/procs`，重新安装依赖并生成 JS；日程数据及交互保持原样。
+升级后请安装正式 Calcit 0.62.0 与同版 `@calcit/procs`，重新安装依赖并生成 JS；日程数据及交互保持原样。
 
 ### Calcit 0.60.1 使用者影响
 
