@@ -107,7 +107,7 @@
                           math-ceil $ prev-conf-value.:days
                         days $ date-diff-days date prev-end-date
                       if (> days 0)
-                        Some $ div
+                        div
                           {} $ :style $ .merge ui/row-middle
                             {} (:font-family ui/font-fancy) (:font-size 16) (:font-weight 300) (:padding "|0 8px") (:margin "|8px 20px")
                               :border-left $ str "|4px solid " $ hsl 240 80 86
@@ -115,7 +115,7 @@
                                 + 4 $ * 18 $ sqrt days
                                 , |px
                           <> $ str days "| days"
-                        , None
+                        div $ {}
                 if conf.:today? comp-today $ comp-conf-info conf $ or overlap-with-prev? overlap-with-next?
           :examples $ []
           :schema $ quote $ Fn Conf (Option Conf) (Option Conf) (-> respo.schema/Component)
@@ -343,27 +343,35 @@
           :code $ quote $ defn load-json-data! () (hint-fn Async)
             let
                 resource $ calcit.js/js-await $ js/fetch schedule-url
-                json-data $ calcit.js/js-await $ .!json resource
-                data $ let
-                    converted $ calcit.js/to-calcit-data json-data
-                  map
-                    decode-map-as converted $ List $ Map String Dynamic
-                    fn (m)
-                      app.types/Conf :name
-                        contract/expect-string |Conf.name $ .unwrap-or (get m |name) |
-                        , :date
-                          contract/expect-string |Conf.date $ .unwrap-or (get m |date) |
-                          , :days
-                            number-or-zero $ .unwrap-or (get m |days) 0
-                            , :city
-                              contract/expect-string |Conf.city $ .unwrap-or (get m |city) |
-                              , :host
-                                contract/expect-string |Conf.host $ .unwrap-or (get m |host) |
-                                , :url
-                                  contract/expect-string |Conf.url $ .unwrap-or (get m |url) |
-                                  , :code
-                                    contract/expect-string |Conf.code $ .unwrap-or (get m |code) |
-                                    , :today? false :far? false
+                raw-text $ contract/expect-string |schedule-json $ calcit.js/js-await (.!text resource)
+                items $ match (json:parse raw-text)
+                  (:ok parsed)
+                    match parsed
+                      (:array xs) xs
+                      _ $ raise "|Expected JSON array for schedule"
+                  (:err msg)
+                    raise $ str "|Failed to parse schedule JSON: " msg
+                str-field $ fn (m key)
+                  hint-fn $ Fn (Map String JsonValue) String $ -> String
+                  match (get m key)
+                    (:some v)
+                      match v
+                        (:string s) s
+                        _ |
+                    (:none) |
+                num-field $ fn (m key)
+                  hint-fn $ Fn (Map String JsonValue) String $ -> Number
+                  match (get m key)
+                    (:some v)
+                      match v
+                        (:number n) n
+                        _ 0
+                    (:none) 0
+                data $ map items $ fn (item)
+                  match item
+                    (:object m)
+                      app.types/Conf :name (str-field m |name) :date (str-field m |date) :days (num-field m |days) :city (str-field m |city) :host (str-field m |host) :url (str-field m |url) :code (str-field m |code) :today? false :far? false
+                    _ $ raise "|Expected JSON object for conference item"
               dispatch! $ app.types/Op :load-confs $ app.types/ConfBatch :items data
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :js-ffi :state)
@@ -406,15 +414,17 @@
           :code $ quote $ defn reload! ()
             if
               not $ js-nullish? build-errors
-              tip! |error build-errors
+              (js-cast tip! (Fn String JsObject (-> Unit)))
+                , |error build-errors
               do (remove-watch! *reel :changes) (clear-cache!)
                 add-watch! *reel :changes $ fn (reel prev) (render-app!)
                 reset! *reel $ typed/refresh updater @*reel schema/store
-                tip! |ok~ |Ok
+                (js-cast tip! (Fn String String (-> Unit)))
+                  , |ok~ |Ok
                 load-json-data!
             , &unit
           :examples $ []
-          :schema $ quote $ Fn (-> Unit) (:features :io :state)
+          :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
         'render-app! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn render-app! ()
             render-with! mount-target
@@ -468,7 +478,7 @@
           :schema $ quote StructDef
         'Op $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defenum Op
-            :states (List respo.schema/CoordKey) Dynamic
+            :states (List respo.schema/CoordKey) respo.schema/StateValue
             :load-confs app.types/ConfBatch
             :hydrate-storage app.types/Store
           :examples $ []
@@ -478,19 +488,10 @@
           :examples $ []
           :schema $ quote UnionDef
         'Store $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defstruct Store
-            :states $ Map Dynamic Dynamic
+          :code $ quote $ defstruct Store (:states respo.schema/States)
             :confs $ :: 'List Conf
           :examples $ []
           :schema $ quote StructDef
-        'read-store $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn read-store (value)
-            if (struct? value)
-              struct-match value (Store checked checked)
-                _ other $ raise "|Expected Store"
-              decode-map-as value 'Store
-          :examples $ []
-          :schema $ quote $ Fn Input (-> Store) (:generics Input) (:open :decode)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.types
     'app.updater $ %{} 'FileEntry
@@ -499,9 +500,7 @@
           :code $ quote $ defn updater (store op op-id op-time)
             match op
               (:states cursor data)
-                let
-                    next-states $ update-state-tree (:states store) cursor data
-                  if (map? next-states) (assoc store :states next-states) (raise "|Invalid state tree")
+                assoc store :states $ respo.core/as-states-map $ update-state-tree (:states store) cursor data
               (:load-confs batch)
                 assoc store :confs $ :items batch
               (:hydrate-storage saved) saved
