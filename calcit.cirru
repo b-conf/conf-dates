@@ -45,9 +45,7 @@
         'arrange-list $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn arrange-list (acc confs previous-conf)
             if (empty? confs)
-              map-indexed acc $ fn (idx x)
-                hint-fn $ Fn Number respo.schema/Component $ -> respo.schema/ChildPair
-                keyed-component idx x
+              map-indexed acc $ fn (idx x) (keyed-component idx x)
               let
                   conf $ assert-type
                     .unwrap $ first confs
@@ -192,7 +190,7 @@
                       , None
           :examples $ []
           :schema $ quote $ Fn (reel.typed/State app.types/Op app.types/Store)
-            Fn reel.typed/Control (-> Unit) (:features :state)
+            Fn reel.typed/Control (-> Unit) (:features :io :state)
             -> respo.schema/Component
             :features :state
         'comp-header $ %{} 'CodeEntry (:doc |)
@@ -264,13 +262,6 @@
               , 300
           :examples $ []
           :schema $ quote $ Fn (List Conf) (-> respo.schema/Effect) (:features :js-ffi)
-        'inline $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defmacro inline (path)
-            read-file $ str path
-          :examples $ []
-          :schema $ quote $ Macro (Expr String)
-            -> $ Expr String
-            :capabilities :fs-read
         'math-ceil $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn math-ceil (x) (ceil x)
           :examples $ []
@@ -336,11 +327,11 @@
               (reel.typed/Control control) (typed/apply-control updater @*reel control)
               (app.types/Op action)
                 typed/record-op updater @*reel action (shared/random-uuid) (shared/now-ms)
-            , &unit
+            render-app!
           :examples $ []
-          :schema $ quote $ Fn app.types/ResolvedOp (-> Unit) (:features :js-ffi :state)
+          :schema $ quote $ Fn app.types/ResolvedOp (-> Unit) (:features :io :js-ffi :state)
         'load-json-data! $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn load-json-data! () (hint-fn Async)
+          :code $ quote $ defn load-json-data! () (fn-type Async)
             let
                 resource $ calcit.js/js-await $ js/fetch schedule-url
                 raw-text $ contract/expect-string |schedule-json $ calcit.js/js-await (.!text resource)
@@ -352,7 +343,7 @@
                   (:err msg)
                     raise $ str "|Failed to parse schedule JSON: " msg
                 str-field $ fn (m key)
-                  hint-fn $ Fn (Map String JsonValue) String $ -> String
+                  fn-type $ Fn (Map String JsonValue) String $ -> String
                   match (get m key)
                     (:some v)
                       match v
@@ -360,7 +351,7 @@
                         _ |
                     (:none) |
                 num-field $ fn (m key)
-                  hint-fn $ Fn (Map String JsonValue) String $ -> Number
+                  fn-type $ Fn (Map String JsonValue) String $ -> Number
                   match (get m key)
                     (:some v)
                       match v
@@ -374,13 +365,12 @@
                     _ $ raise "|Expected JSON object for conference item"
               dispatch! $ app.types/Op :load-confs $ app.types/ConfBatch :items data
           :examples $ []
-          :schema $ quote $ Fn (-> Unit) (:features :js-ffi :state)
+          :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! ()
             if config/dev? $ calcit.js/load-console-formatter!
             println "|Running mode:" $ if config/dev? |dev |release
             render-app!
-            add-watch! *reel :changes $ fn (reel prev) (render-app!)
             listen-devtools! |k on-control!
             load-json-data!
             println "|App started."
@@ -409,16 +399,16 @@
         'on-control! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn on-control! (control) (dispatch! control)
           :examples $ []
-          :schema $ quote $ Fn typed/Control (-> Unit) (:features :state)
+          :schema $ quote $ Fn typed/Control (-> Unit) (:features :io :state)
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
             if
               not $ js-nullish? build-errors
               (js-cast tip! (Fn String JsObject (-> Unit)))
                 , |error build-errors
-              do (remove-watch! *reel :changes) (clear-cache!)
-                add-watch! *reel :changes $ fn (reel prev) (render-app!)
+              do (clear-cache!)
                 reset! *reel $ typed/refresh updater @*reel schema/store
+                render-app!
                 (js-cast tip! (Fn String String (-> Unit)))
                   , |ok~ |Ok
                 load-json-data!
@@ -430,7 +420,7 @@
             render-with! mount-target
               fn () $ comp-container @*reel on-control!
               fn (op)
-                hint-fn $ Fn app.types/Op $ -> Unit
+                fn-type $ Fn app.types/Op $ -> Unit
                 dispatch! op
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
