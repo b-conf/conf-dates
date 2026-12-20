@@ -9,7 +9,7 @@
     "dev": "yarn compile && vite"
   },
   "dependencies": {
-    "@calcit/procs": "0.67.1",
+    "@calcit/procs": "0.69.7",
     "luxon": "^3.4.4"
   },
   "devDependencies": {
