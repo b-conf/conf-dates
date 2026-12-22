@@ -3,46 +3,41 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |app
   :entries $ {} $ :default
-    {} (:description |) (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
-      :feature-policy $ {}
+    {} (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
       :modules $ [] |respo.calcit/ |respo-ui.calcit/ |reel.calcit/ |js-ffi/
       :type-slots $ {} $ :dispatch-op 'app.types/Op
   :files $ {}
     'app.comp.container $ %{} 'FileEntry
       :defs $ {}
-        'DateDiffHost $ %{} 'CodeEntry (:doc |)
+        'DateDiffHost $ %{} 'CodeEntry
           :code $ quote $ deftrait DateDiffHost (:days 'Number)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} $ :days |days
           :schema $ quote Trait
-        'DateTimeFactoryHost $ %{} 'CodeEntry (:doc |)
+        'DateTimeFactoryHost $ %{} 'CodeEntry
           :code $ quote $ deftrait DateTimeFactoryHost
             .from-iso $ Fn app.comp.container/DateTimeFactoryHost String $ -> app.comp.container/DateTimeHost
             .local $ Fn app.comp.container/DateTimeFactoryHost $ -> app.comp.container/DateTimeHost
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} (:from-iso |fromISO) (:local |local)
           :schema $ quote Trait
-        'DateTimeHost $ %{} 'CodeEntry (:doc |)
+        'DateTimeHost $ %{} 'CodeEntry
           :code $ quote $ deftrait DateTimeHost (:is-valid 'Bool)
             .plus $ Fn app.comp.container/DateTimeHost JsObject $ -> app.comp.container/DateTimeHost
             .diff $ Fn app.comp.container/DateTimeHost app.comp.container/DateTimeHost String $ -> app.comp.container/DateDiffHost
             .start-of $ Fn app.comp.container/DateTimeHost String $ -> app.comp.container/DateTimeHost
             .to-format $ Fn app.comp.container/DateTimeHost String $ -> String
             .to-iso $ Fn app.comp.container/DateTimeHost $ -> String
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} (:diff |diff) (:is-valid |isValid) (:plus |plus) (:start-of |startOf) (:to-format |toFormat) (:to-iso |toISO)
           :schema $ quote Trait
-        'ScrollElementHost $ %{} 'CodeEntry (:doc |)
+        'ScrollElementHost $ %{} 'CodeEntry
           :code $ quote $ deftrait ScrollElementHost
             .scroll-into-view! $ Fn app.comp.container/ScrollElementHost $ -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} $ :scroll-into-view! |scrollIntoView
           :schema $ quote Trait
-        'arrange-list $ %{} 'CodeEntry (:doc |)
+        'arrange-list $ %{} 'CodeEntry
           :code $ quote $ defn arrange-list (acc confs previous-conf)
             if (empty? confs)
               map-indexed acc $ fn (idx x) (keyed-component idx x)
@@ -56,10 +51,9 @@
                     Option Conf
                   rest confs
                   if conf.:far? previous-conf $ Some conf
-          :examples $ []
           :schema $ quote $ Fn (List respo.schema/Component) (List Conf) (Option Conf)
             -> $ List respo.schema/ChildPair
-        'comp-card $ %{} 'CodeEntry (:doc |)
+        'comp-card $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-card (conf prev-conf next-conf)
             let
                 prev-conf-value $ .unwrap-or prev-conf conf
@@ -115,9 +109,8 @@
                           <> $ str days "| days"
                         div $ {}
                 if conf.:today? comp-today $ comp-conf-info conf $ or overlap-with-prev? overlap-with-next?
-          :examples $ []
           :schema $ quote $ Fn Conf (Option Conf) (Option Conf) (-> respo.schema/Component)
-        'comp-conf-info $ %{} 'CodeEntry (:doc |)
+        'comp-conf-info $ %{} 'CodeEntry
           :code $ quote $ defn comp-conf-info (conf overlapped?)
             div
               {} $ :style $ .merge ui/column
@@ -161,9 +154,8 @@
                     :color $ hsl 200 80 76
                     :font-size 12
                     :white-space :nowrap
-          :examples $ []
           :schema $ quote $ Fn Conf Bool (-> respo.schema/Element)
-        'comp-container $ %{} 'CodeEntry (:doc |)
+        'comp-container $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-container (reel on-control)
             let
                 store $ :store reel
@@ -188,12 +180,11 @@
                     if dev?
                       Some $ comp-typed-reel (>> states :reel) reel ({}) on-control
                       , None
-          :examples $ []
           :schema $ quote $ Fn (reel.typed/State app.types/Op app.types/Store)
             Fn reel.typed/Control (-> Unit) (:features :io :state)
             -> respo.schema/Component
             :features :state
-        'comp-header $ %{} 'CodeEntry (:doc |)
+        'comp-header $ %{} 'CodeEntry
           :code $ quote $ def comp-header
             div
               {} $ :style $ .merge ui/row-parted
@@ -213,9 +204,8 @@
                 space-x 8
                 a $ {} (:href |https://github.com/b-conf/conf-dates) (:inner-text |Fork) (:target |_blank) (:rel "|noopener noreferrer") (:class-name |minor-tip)
                   :style $ {} $ :font-family ui/font-fancy
-          :examples $ []
           :schema $ quote respo.schema/Element
-        'comp-today $ %{} 'CodeEntry (:doc |)
+        'comp-today $ %{} 'CodeEntry
           :code $ quote $ def comp-today
             div
               {} (:id |today)
@@ -224,33 +214,27 @@
                   :box-shadow $ str "|0 0 4px " $ hsl 240 80 50 0.2
                   :background-color $ hsl 220 90 76
               <> |Today
-          :examples $ []
           :schema $ quote respo.schema/Element
-        'date-diff-days $ %{} 'CodeEntry (:doc |)
+        'date-diff-days $ %{} 'CodeEntry
           :code $ quote $ defn date-diff-days (a b)
             let
                 diff $ .diff a b |days
               diff :days
-          :examples $ []
           :schema $ quote $ Fn DateTimeHost DateTimeHost (-> Number) (:features :js-ffi)
-        'date-plus-days $ %{} 'CodeEntry (:doc |)
+        'date-plus-days $ %{} 'CodeEntry
           :code $ quote $ defn date-plus-days (d days)
             .plus d $ js-object $ :days days
-          :examples $ []
           :schema $ quote $ Fn DateTimeHost Number (-> DateTimeHost) (:features :js-ffi)
-        'date-to-format $ %{} 'CodeEntry (:doc |)
+        'date-to-format $ %{} 'CodeEntry
           :code $ quote $ defn date-to-format (d fmt) (.to-format d fmt)
-          :examples $ []
           :schema $ quote $ Fn DateTimeHost String (-> String) (:features :js-ffi)
-        'date-to-iso $ %{} 'CodeEntry (:doc |)
+        'date-to-iso $ %{} 'CodeEntry
           :code $ quote $ defn date-to-iso (d) (.to-iso d)
-          :examples $ []
           :schema $ quote $ Fn DateTimeHost (-> String) (:features :js-ffi)
-        'date-valid? $ %{} 'CodeEntry (:doc |)
+        'date-valid? $ %{} 'CodeEntry
           :code $ quote $ defn date-valid? (d) (d :is-valid)
-          :examples $ []
           :schema $ quote $ Fn DateTimeHost (-> Bool) (:features :js-ffi)
-        'effect-scroll $ %{} 'CodeEntry (:doc |)
+        'effect-scroll $ %{} 'CodeEntry
           :code $ quote $ defeffect effect-scroll (schedule) (action el at?)
             js/setTimeout
               fn () $ match (query-selector |#today)
@@ -260,77 +244,66 @@
                     .scroll-into-view! scroll-target
                 (:none) &unit
               , 300
-          :examples $ []
           :schema $ quote $ Fn (List Conf) (-> respo.schema/Effect) (:features :js-ffi)
-        'math-ceil $ %{} 'CodeEntry (:doc |)
+        'math-ceil $ %{} 'CodeEntry
           :code $ quote $ defn math-ceil (x) (ceil x)
-          :examples $ []
           :schema $ quote $ Fn Number (-> Number)
-        'parse-date $ %{} 'CodeEntry (:doc |)
+        'parse-date $ %{} 'CodeEntry
           :code $ quote $ defn parse-date (text)
             let
                 date-time $ js-cast dateTimeFactory DateTimeFactoryHost
               .from-iso date-time text
-          :examples $ []
           :schema $ quote $ Fn String (-> DateTimeHost) (:features :js-ffi)
-        'start-of-day $ %{} 'CodeEntry (:doc |)
+        'start-of-day $ %{} 'CodeEntry
           :code $ quote $ defn start-of-day (d) (.start-of d |day)
-          :examples $ []
           :schema $ quote $ Fn DateTimeHost (-> DateTimeHost) (:features :js-ffi)
-        'today-string $ %{} 'CodeEntry (:doc |)
+        'today-string $ %{} 'CodeEntry
           :code $ quote $ defn today-string ()
             let
                 date-time $ js-cast dateTimeFactory DateTimeFactoryHost
                 now $ .local date-time
               .to-format now |yyyy-MM-dd
-          :examples $ []
           :schema $ quote $ Fn (-> String) (:features :js-ffi)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.comp.container
-          :require (respo-ui.core :as ui)
-            respo.util.format :refer $ hsl
-            respo.core :refer $ defcomp defeffect <> >> div button textarea span input a keyed-> keyed-component
-            respo.comp.space :refer $ space-x
-            reel.comp.reel :refer $ comp-typed-reel
-            app.config :refer $ dev?
-            app.types :refer $ Conf
-            |../entry/luxon.mjs :refer $ dateTimeFactory
-            js-ffi.browser :refer $ query-selector
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.comp.container $ :require (respo-ui.core :as ui)
+          respo.util.format :refer $ hsl
+          respo.core :refer $ defcomp defeffect <> >> div button textarea span input a keyed-> keyed-component
+          respo.comp.space :refer $ space-x
+          reel.comp.reel :refer $ comp-typed-reel
+          app.config :refer $ dev?
+          app.types :refer $ Conf
+          |../entry/luxon.mjs :refer $ dateTimeFactory
+          js-ffi.browser :refer $ query-selector
     'app.config $ %{} 'FileEntry
       :defs $ {}
-        'dev? $ %{} 'CodeEntry (:doc |)
+        'dev? $ %{} 'CodeEntry
           :code $ quote $ def dev?
             = |dev $ .unwrap-or (get-env |mode) |release
-          :examples $ []
           :schema $ quote Bool
-        'site $ %{} 'CodeEntry (:doc |)
+        'site $ %{} 'CodeEntry
           :code $ quote $ def site
             {} $ :storage-key |workflow
-          :examples $ []
           :schema $ quote $ Map Tag String
-        'year $ %{} 'CodeEntry (:doc |)
+        'year $ %{} 'CodeEntry
           :code $ quote $ def year
             .unwrap-or (get-env |year) |2023
-          :examples $ []
           :schema $ quote String
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.config
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.config
     'app.main $ %{} 'FileEntry
       :defs $ {}
-        '*reel $ %{} 'CodeEntry (:doc |)
+        '*reel $ %{} 'CodeEntry
           :code $ quote $ defref *reel (typed/new-reel schema/store)
-          :examples $ []
           :schema $ quote $ Ref (typed/State app.types/Op app.types/Store)
-        'dispatch! $ %{} 'CodeEntry (:doc |)
+        'dispatch! $ %{} 'CodeEntry
           :code $ quote $ defn dispatch! (op)
             reset! *reel $ match op
               (reel.typed/Control control) (typed/apply-control updater @*reel control)
               (app.types/Op action)
                 typed/record-op updater @*reel action (shared/random-uuid) (shared/now-ms)
             render-app!
-          :examples $ []
           :schema $ quote $ Fn app.types/ResolvedOp (-> Unit) (:features :io :js-ffi :state)
-        'load-json-data! $ %{} 'CodeEntry (:doc |)
+        'load-json-data! $ %{} 'CodeEntry
           :code $ quote $ defn load-json-data! () (fn-type Async)
             let
                 resource $ calcit.js/js-await $ js/fetch schedule-url
@@ -364,9 +337,8 @@
                       app.types/Conf :name (str-field m |name) :date (str-field m |date) :days (num-field m |days) :city (str-field m |city) :host (str-field m |host) :url (str-field m |url) :code (str-field m |code) :today? false :far? false
                     _ $ raise "|Expected JSON object for conference item"
               dispatch! $ app.types/Op :load-confs $ app.types/ConfBatch :items data
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'main! $ %{} 'CodeEntry (:doc |)
+        'main! $ %{} 'CodeEntry
           :code $ quote $ defn main! ()
             if config/dev? $ calcit.js/load-console-formatter!
             println "|Running mode:" $ if config/dev? |dev |release
@@ -375,19 +347,16 @@
             load-json-data!
             println "|App started."
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'mount-target $ %{} 'CodeEntry (:doc |)
+        'mount-target $ %{} 'CodeEntry
           :code $ quote $ def mount-target
             .unwrap $ respo-browser/query-selector |.app
-          :examples $ []
           :schema $ quote respo.dom/DomElement
-        'number-or-zero $ %{} 'CodeEntry (:doc |)
+        'number-or-zero $ %{} 'CodeEntry
           :code $ quote $ defn number-or-zero (value)
             match (try-decode-map-as value Number)
               (:ok n) n
               (:err _) 0
-          :examples $ []
           :schema $ quote $ Fn Input (-> Number) (:generics Input)
           :tests $ [] $ %{} 'TestEntry (:name |preserves-number-and-fallback)
             :code $ quote $ do
@@ -396,11 +365,10 @@
               assert= 0 $ number-or-zero |bad
               assert= 0 $ number-or-zero false
             :tags $ #{} :business
-        'on-control! $ %{} 'CodeEntry (:doc |)
+        'on-control! $ %{} 'CodeEntry
           :code $ quote $ defn on-control! (control) (dispatch! control)
-          :examples $ []
           :schema $ quote $ Fn typed/Control (-> Unit) (:features :io :state)
-        'reload! $ %{} 'CodeEntry (:doc |)
+        'reload! $ %{} 'CodeEntry
           :code $ quote $ defn reload! ()
             if
               not $ js-nullish? build-errors
@@ -413,80 +381,70 @@
                   , |ok~ |Ok
                 load-json-data!
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'render-app! $ %{} 'CodeEntry (:doc |)
+        'render-app! $ %{} 'CodeEntry
           :code $ quote $ defn render-app! ()
             render-with! mount-target
               fn () $ comp-container @*reel on-control!
               fn (op)
                 fn-type $ Fn app.types/Op $ -> Unit
                 dispatch! op
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'schedule-url $ %{} 'CodeEntry (:doc |)
+        'schedule-url $ %{} 'CodeEntry
           :code $ quote $ def schedule-url (str |//r.tiye.me/b-conf/chinese-tech-conf-schedule/ config/year |.json)
-          :examples $ []
           :schema $ quote String
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.main
-          :require
-            respo.core :refer $ render-with! clear-cache!
-            app.comp.container :refer $ comp-container
-            app.updater :refer $ updater
-            app.schema :as schema
-            app.types :refer $ Conf
-            reel.util :refer $ listen-devtools!
-            app.config :as config
-            |bottom-tip :default tip!
-            |./calcit.build-errors :default build-errors
-            js-ffi.browser :refer $ query-selector
-            js-ffi.contract :as contract
-            respo.ffi.browser :as respo-browser
-            reel.typed :as typed
-            js-ffi.shared :as shared
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.main $ :require
+          respo.core :refer $ render-with! clear-cache!
+          app.comp.container :refer $ comp-container
+          app.updater :refer $ updater
+          app.schema :as schema
+          app.types :refer $ Conf
+          reel.util :refer $ listen-devtools!
+          app.config :as config
+          |bottom-tip :default tip!
+          |./calcit.build-errors :default build-errors
+          js-ffi.browser :refer $ query-selector
+          js-ffi.contract :as contract
+          respo.ffi.browser :as respo-browser
+          reel.typed :as typed
+          js-ffi.shared :as shared
     'app.schema $ %{} 'FileEntry
       :defs $ {} $ 'store
-        %{} 'CodeEntry (:doc |)
+        %{} 'CodeEntry
           :code $ quote $ def store
             app.types/Store :states ({}) :confs $ []
-          :examples $ []
           :schema $ quote Store
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.schema
-          :require $ app.types :refer $ Store
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.schema $ :require
+          app.types :refer $ Store
     'app.types $ %{} 'FileEntry
       :defs $ {}
-        'Conf $ %{} 'CodeEntry (:doc |)
+        'Conf $ %{} 'CodeEntry
           :code $ quote $ defstruct Conf (:name String) (:date String) (:days Number) (:city String) (:host String) (:url String) (:code String) (:today? Bool) (:far? Bool)
-          :examples $ []
           :schema $ quote StructDef
-        'ConfBatch $ %{} 'CodeEntry (:doc |)
+        'ConfBatch $ %{} 'CodeEntry
           :code $ quote $ defstruct ConfBatch
             :items $ List app.types/Conf
-          :examples $ []
           :schema $ quote StructDef
-        'Op $ %{} 'CodeEntry (:doc |)
+        'Op $ %{} 'CodeEntry
           :code $ quote $ defenum Op
             :states (List respo.schema/CoordKey) respo.schema/StateValue
             :load-confs app.types/ConfBatch
             :hydrate-storage app.types/Store
-          :examples $ []
           :schema $ quote EnumDef
-        'ResolvedOp $ %{} 'CodeEntry (:doc |)
+        'ResolvedOp $ %{} 'CodeEntry
           :code $ quote $ defunion ResolvedOp app.types/Op reel.typed/Control
-          :examples $ []
           :schema $ quote UnionDef
-        'Store $ %{} 'CodeEntry (:doc |)
+        'Store $ %{} 'CodeEntry
           :code $ quote $ defstruct Store (:states respo.schema/States)
             :confs $ :: 'List Conf
-          :examples $ []
           :schema $ quote StructDef
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.types
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.types
     'app.updater $ %{} 'FileEntry
       :defs $ {} $ 'updater
-        %{} 'CodeEntry (:doc |)
+        %{} 'CodeEntry
           :code $ quote $ defn updater (store op op-id op-time)
             match op
               (:states cursor data)
@@ -494,8 +452,7 @@
               (:load-confs batch)
                 assoc store :confs $ :items batch
               (:hydrate-storage saved) saved
-          :examples $ []
           :schema $ quote $ Fn app.types/Store app.types/Op String Number (-> app.types/Store) (:open :decode)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.updater
-          :require $ respo.cursor :refer $ update-state-tree
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.updater $ :require
+          respo.cursor :refer $ update-state-tree
